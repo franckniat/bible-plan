@@ -15,6 +15,13 @@ describe("getSafeRedirect", () => {
       "//evil.com",
       "/\\evil.com",
       "javascript:alert(1)",
+      // Browsers drop tabs and line breaks: these lead to evil.com.
+      "/\t/evil.com",
+      "/\n/evil.com",
+      "/\r\n/evil.com",
+      "/\t\\evil.com",
+      " //evil.com",
+      "/ /evil.com",
       "",
       undefined,
       ["/fr"],
