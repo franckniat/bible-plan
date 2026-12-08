@@ -113,8 +113,23 @@ const readingPlan: TableAccess<"readingPlan"> = {
   async findSame() {
     return null
   },
-  async allowed(_db, _userId, record, stored) {
-    return sameGroup(record, stored)
+  async allowed(db, _userId, record, stored) {
+    if (!sameGroup(record, stored)) return false
+    // Days and readings are written by their id: one already in another plan
+    // (a group plan's, seen by its members) must not be moved or changed.
+    const dayIds = record.days.map((day) => day.id)
+    const readingIds = record.days.flatMap((day) =>
+      day.readings.map((reading) => reading.id)
+    )
+    const [foreignDays, foreignReadings] = await Promise.all([
+      db.planDay.count({
+        where: { id: { in: dayIds }, planId: { not: record.id } },
+      }),
+      db.planReading.count({
+        where: { id: { in: readingIds }, day: { planId: { not: record.id } } },
+      }),
+    ])
+    return foreignDays === 0 && foreignReadings === 0
   },
   async write(db, userId, record, stored) {
     const { days, ...plan } = record
