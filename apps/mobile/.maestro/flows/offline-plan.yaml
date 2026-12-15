@@ -36,6 +36,12 @@ appId: ${APP_ID}
     id: celebration-close
 - tapOn:
     id: celebration-close
+# A long verse of the day can push the ticked reading below the screen.
+- scrollUntilVisible:
+    element:
+      id: reading-check
+      index: 0
+      checked: true
 - assertVisible:
     id: reading-check
     index: 0
